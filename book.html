@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reserve Your Date &mdash; Esther's Place</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* Page-specific layout styles */
+    .page-header {
+      padding: var(--space-16) 0 var(--space-12);
+      background: var(--carbon-950);
+      color: var(--white);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(200, 169, 110, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+    .page-header .container {
+      position: relative;
+      z-index: 1;
+    }
+    .page-header h1 {
+      font-size: var(--text-h1);
+      font-weight: var(--weight-light);
+      color: var(--white);
+      margin-bottom: var(--space-4);
+    }
+    .page-header p {
+      color: var(--carbon-400);
+      font-size: var(--text-h4);
+      font-weight: var(--weight-light);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ---- Step Indicator ---- */
+    .steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: var(--space-6) 0;
+      background: var(--white);
+      border-bottom: var(--border-thin);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+    }
+
+    .step__number {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-small);
+      font-weight: var(--weight-semibold);
+      flex-shrink: 0;
+      transition: all var(--duration-normal) var(--ease-default);
+    }
+
+    .step--active .step__number {
+      background-color: var(--carbon-950);
+      color: var(--white);
+    }
+
+    .step--completed .step__number {
+      background-color: var(--success);
+      color: var(--white);
+    }
+
+    .step--upcoming .step__number {
+      background-color: var(--carbon-100);
+      color: var(--carbon-400);
+    }
+
+    .step__label {
+      font-size: var(--text-small);
+      font-weight: var(--weight-medium);
+      letter-spacing: var(--tracking-wide);
+    }
+
+    .step--active .step__label {
+      color: var(--carbon-950);
+    }
+
+    .step--completed .step__label {
+      color: var(--success);
+    }
+
+    .step--upcoming .step__label {
+      color: var(--carbon-400);
+    }
+
+    .step__connector {
+      width: 40px;
+      height: 1px;
+      background: var(--carbon-200);
+      flex-shrink: 0;
+    }
+
+    .step--completed + .step__connector,
+    .step__connector--done {
+      background: var(--success);
+    }
+
+    /* Form + Sidebar layout */
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+    }
+    @media (min-width: 769px) {
+      .booking-layout {
+        grid-template-columns: 2fr 1fr;
+        gap: var(--gutter);
+        align-items: start;
+      }
+    }
+
+    /* Form sections */
+    .form-section {
+      margin-bottom: var(--space-8);
+      animation: fadeInUp var(--duration-slow) var(--ease-default) both;
+    }
+    .form-section:nth-child(1) { animation-delay: 0ms; }
+    .form-section:nth-child(3) { animation-delay: 100ms; }
+    .form-section:nth-child(5) { animation-delay: 200ms; }
+    .form-section:nth-child(7) { animation-delay: 300ms; }
+
+    .form-section__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+
+    .form-section__icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--carbon-50);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .form-section__icon svg {
+      width: 20px;
+      height: 20px;
+      color: var(--carbon-600);
+    }
+
+    .form-section__title {
+      font-family: var(--font-display);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-medium);
+      color: var(--carbon-950);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--gutter);
+    }
+    @media (min-width: 540px) {
+      .form-row--2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-row--3 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    /* Form group focus-within highlight */
+    .form-group {
+      transition: transform var(--duration-fast) var(--ease-default);
+    }
+    .form-group:focus-within {
+      transform: translateX(4px);
+    }
+    .form-group:focus-within .form-label {
+      color: var(--carbon-900);
+    }
+
+    /* Checkbox group */
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      cursor: pointer;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--carbon-100);
+      transition: all var(--duration-fast) var(--ease-default);
+    }
+    .checkbox-item:hover {
+      border-color: var(--carbon-300);
+      background: var(--carbon-50);
+    }
+    .checkbox-item:has(input:checked) {
+      border-color: var(--carbon-900);
+      background: var(--carbon-50);
+    }
+    .checkbox-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--carbon-950);
+      cursor: pointer;
+    }
+    .checkbox-item span {
+      font-size: var(--text-small);
+      color: var(--carbon-700);
+    }
+    .checkbox-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--carbon-400);
+      flex-shrink: 0;
+    }
+
+    /* Optional badge */
+    .form-label--optional::after {
+      content: "Optional";
+      display: inline-block;
+      margin-left: var(--space-2);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-regular);
+      letter-spacing: var(--tracking-normal);
+      text-transform: none;
+      color: var(--carbon-300);
+    }
+
+    /* Button row */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      padding-top: var(--space-4);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 70px;
+      animation: fadeInUp var(--duration-slow) var(--ease-default) 200ms both;
+    }
+    .sidebar .card {
+      margin-bottom: var(--space-6);
+    }
+
+    /* Venue Preview Card */
+    .venue-preview {
+      margin-bottom: var(--space-6);
+      border: var(--border-thin);
+      overflow: hidden;
+    }
+    .venue-preview__image {
+      height: 120px;
+      background: linear-gradient(135deg, var(--carbon-900) 0%, var(--carbon-700) 50%, var(--accent) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .venue-preview__image span {
+      font-family: var(--font-display);
+      font-size: var(--text-h2);
+      font-weight: var(--weight-light);
+      color: rgba(255, 255, 255, 0.2);
+      letter-spacing: var(--tracking-widest);
+    }
+    .venue-preview__body {
+      padding: var(--space-4);
+    }
+    .venue-preview__name {
+      font-family: var(--font-display);
+      font-size: var(--text-h4);
+      font-weight: var(--weight-medium);
+      color: var(--carbon-950);
+      margin-bottom: var(--space-1);
+    }
+    .venue-preview__meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--text-caption);
+      color: var(--carbon-400);
+    }
+    .venue-preview__meta svg {
+      width: 12px;
+      height: 12px;
+    }
+    .venue-preview__meta-item {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* Summary list */
+    .summary-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--carbon-100);
+      font-size: var(--text-small);
+    }
+    .summary-list li:last-child {
+      border-bottom: none;
+    }
+    .summary-list__label {
+      color: var(--carbon-500);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .summary-list__label svg {
+      width: 14px;
+      height: 14px;
+      color: var(--carbon-300);
+    }
+    .summary-list__value {
+      color: var(--carbon-900);
+      font-weight: var(--weight-medium);
+    }
+
+    /* Cost breakdown */
+    .cost-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .cost-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-2) 0;
+      font-size: var(--text-small);
+      color: var(--carbon-600);
+    }
+    .cost-list__total {
+      font-weight: var(--weight-semibold);
+      color: var(--carbon-950);
+      font-size: var(--text-body);
+      border-top: 2px solid var(--carbon-900);
+      margin-top: var(--space-2);
+      padding-top: var(--space-3);
+    }
+
+    /* Help card */
+    .help-card {
+      text-align: center;
+    }
+    .help-card__icon {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--carbon-50);
+      border-radius: var(--radius-full);
+      margin: 0 auto var(--space-3);
+    }
+    .help-card__icon svg {
+      width: 22px;
+      height: 22px;
+      color: var(--carbon-600);
+    }
+    .help-card__phone {
+      font-family: var(--font-display);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-medium);
+      color: var(--carbon-950);
+      display: block;
+      margin-top: var(--space-2);
+      border: none;
+    }
+
+    /* Services pricing grid — 2×2 for the 4 hall packages */
+    .services-pricing {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+    }
+    @media (max-width: 539px) {
+      .services-pricing {
+        grid-template-columns: 1fr;
+      }
+    }
+    .pricing-card {
+      border: 1px solid var(--carbon-100);
+      padding: var(--space-4);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .pricing-card--featured {
+      border-color: var(--carbon-900);
+    }
+    .pricing-card__badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--carbon-950);
+      color: var(--white);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-wide);
+      padding: 2px var(--space-3);
+      white-space: nowrap;
+    }
+    .pricing-card__name {
+      font-weight: var(--weight-semibold);
+      color: var(--carbon-900);
+      margin-bottom: var(--space-1);
+      font-size: var(--text-small);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wide);
+    }
+    .pricing-card__price {
+      font-family: var(--font-display);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-medium);
+      color: var(--carbon-950);
+      margin-bottom: var(--space-2);
+    }
+    .pricing-card__desc {
+      font-size: var(--text-caption);
+      color: var(--carbon-400);
+      line-height: var(--leading-relaxed);
+    }
+
+    /* Add-ons list */
+    .addons-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-6) 0 0;
+    }
+    .addons-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--carbon-100);
+      font-size: var(--text-small);
+    }
+    .addons-list li:last-child {
+      border-bottom: none;
+    }
+    .addons-list__label {
+      color: var(--carbon-700);
+    }
+    .addons-list__price {
+      color: var(--carbon-900);
+      font-weight: var(--weight-medium);
+    }
+
+    /* Booking request note */
+    .booking-note {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      background: var(--carbon-50);
+      border-left: 3px solid var(--carbon-900);
+      padding: var(--space-4);
+      margin-bottom: var(--space-6);
+      font-size: var(--text-small);
+      color: var(--carbon-600);
+      line-height: var(--leading-relaxed);
+    }
+    .booking-note svg {
+      width: 18px;
+      height: 18px;
+      color: var(--carbon-500);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Vertically centre nav links */
+    .nav__links {
+      align-items: center;
+    }
+    .nav__links li {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Footer grid consistent alignment */
+    .footer .grid--3 {
+      align-items: start;
+    }
+
+    /* Responsive nav links */
+    @media (max-width: 768px) {
+      .nav__links {
+        display: none;
+      }
+      .steps {
+        overflow-x: auto;
+      }
+      .step__label {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .form-section,
+      .sidebar {
+        animation: none;
+      }
+      .form-group:focus-within {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="container">
+    <div class="nav">
+      <a href="index.html" class="nav__brand">
+          <img src="images/ep-logo.jpg" alt="Esther's Place" class="nav__logo">
+        </a>
+      <ul class="nav__links">
+        <li><a href="index.html" class="nav__link">Home</a></li>
+        <li><a href="venue.html" class="nav__link">Venue</a></li>
+        <li><a href="book.html" class="nav__link nav__link--active">Book Now</a></li>
+        <li><a href="index.html#contact" class="nav__link">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="container">
+      <p class="text-label" style="color: var(--accent); margin-bottom: var(--space-4);">Reservations</p>
+      <h1>Reserve Your Date</h1>
+      <p>Tell us about your event and we will craft an unforgettable experience tailored to your vision.</p>
+    </div>
+  </header>
+
+  <!-- Step Indicator -->
+  <div class="steps">
+    <div class="step step--completed">
+      <div class="step__number">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <span class="step__label">Personal Info</span>
+    </div>
+    <div class="step__connector step__connector--done"></div>
+    <div class="step step--active">
+      <div class="step__number">2</div>
+      <span class="step__label">Event Details</span>
+    </div>
+    <div class="step__connector"></div>
+    <div class="step step--upcoming">
+      <div class="step__number">3</div>
+      <span class="step__label">Services</span>
+    </div>
+    <div class="step__connector"></div>
+    <div class="step step--upcoming">
+      <div class="step__number">4</div>
+      <span class="step__label">Review</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="section">
+    <div class="container">
+      <div class="booking-layout">
+
+        <!-- Form Area -->
+        <div>
+
+          <!-- Booking Request Note -->
+          <div class="booking-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span>This is a booking request. We will contact you to confirm availability and payment details.</span>
+          </div>
+
+          <form>
+
+            <!-- Section 1: Personal Information -->
+            <div class="form-section">
+              <div class="form-section__header">
+                <div class="form-section__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <h3 class="form-section__title">Personal Information</h3>
+              </div>
+              <div class="form-row form-row--2">
+                <div class="form-group">
+                  <label class="form-label" for="full-name">Full Name</label>
+                  <input type="text" id="full-name" name="fullName" class="form-input" placeholder="e.g. Adaeze Okwu">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="email">Email Address</label>
+                  <input type="email" id="email" name="email" class="form-input" placeholder="e.g. adaeze@company.com">
+                </div>
+              </div>
+              <div class="form-row form-row--2">
+                <div class="form-group">
+                  <label class="form-label" for="phone">Phone Number</label>
+                  <input type="tel" id="phone" name="phone" class="form-input" placeholder="e.g. +234 802 345 6789">
+                </div>
+                <div class="form-group">
+                  <label class="form-label form-label--optional" for="company">Company / Organization</label>
+                  <input type="text" id="company" name="company" class="form-input" placeholder="e.g. Shoyel Nigeria Limited">
+                </div>
+              </div>
+            </div>
+
+            <hr class="divider--accent">
+
+            <!-- Section 2: Event Details -->
+            <div class="form-section">
+              <div class="form-section__header">
+                <div class="form-section__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                    <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
+                    <path d="M8 18h.01"/><path d="M12 18h.01"/>
+                  </svg>
+                </div>
+                <h3 class="form-section__title">Event Details</h3>
+              </div>
+              <div class="form-row form-row--2">
+                <div class="form-group">
+                  <label class="form-label" for="event-type">Event Type</label>
+                  <select id="event-type" name="eventType" class="form-select">
+                    <option value="" disabled selected>Select event type</option>
+                    <option value="wedding">Wedding</option>
+                    <option value="birthday">Birthday</option>
+                    <option value="corporate">Corporate</option>
+                    <option value="conference">Conference</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="venue">Preferred Venue</label>
+                  <select id="venue" class="form-select">
+                    <option value="" disabled selected>Select a venue</option>
+                    <option value="main-hall">The Main Hall (up to 800 guests)</option>
+                    <option value="upper-hall">The Upper Hall (up to 300 guests)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row form-row--3">
+                <div class="form-group">
+                  <label class="form-label" for="event-date">Event Date</label>
+                  <input type="date" id="event-date" name="eventDate" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="duration">Event Duration</label>
+                  <select id="duration" name="duration" class="form-select">
+                    <option value="" disabled selected>Select duration</option>
+                    <option value="half-day">Half Day (6 hrs)</option>
+                    <option value="full-day">Full Day (12 hrs)</option>
+                    <option value="multi-day">Multi-Day</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="guests">Estimated Guests</label>
+                  <input type="number" id="guests" name="guestCount" class="form-input" placeholder="e.g. 250" min="1">
+                </div>
+              </div>
+            </div>
+
+            <hr class="divider--accent">
+
+            <!-- Section 3: Hire Packages -->
+            <div class="form-section">
+              <div class="form-section__header">
+                <div class="form-section__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/>
+                    <path d="M8 21h8"/><path d="M12 17v4"/>
+                  </svg>
+                </div>
+                <h3 class="form-section__title">Hire Package</h3>
+              </div>
+              <p class="text-small" style="color: var(--carbon-500); margin-bottom: var(--space-4);">Select your hall and duration. All packages include chairs, tables, and generator backup.</p>
+              <div class="services-pricing">
+                <label class="pricing-card" style="cursor:pointer;">
+                  <input type="radio" name="package" value="small-half" style="position:absolute;opacity:0;pointer-events:none;">
+                  <div class="pricing-card__name">Small Hall</div>
+                  <div class="pricing-card__price">&#8358;500,000</div>
+                  <div class="pricing-card__desc">Half Day &mdash; up to 6 hours.</div>
+                </label>
+                <label class="pricing-card" style="cursor:pointer;">
+                  <input type="radio" name="package" value="small-full" style="position:absolute;opacity:0;pointer-events:none;">
+                  <div class="pricing-card__name">Small Hall</div>
+                  <div class="pricing-card__price">&#8358;700,000</div>
+                  <div class="pricing-card__desc">Full Day &mdash; up to 12 hours.</div>
+                </label>
+                <label class="pricing-card pricing-card--featured" style="cursor:pointer;">
+                  <div class="pricing-card__badge">Most Popular</div>
+                  <input type="radio" name="package" value="large-half" style="position:absolute;opacity:0;pointer-events:none;">
+                  <div class="pricing-card__name">Large Hall</div>
+                  <div class="pricing-card__price">&#8358;1,500,000</div>
+                  <div class="pricing-card__desc">Half Day &mdash; up to 6 hours.</div>
+                </label>
+                <label class="pricing-card" style="cursor:pointer;">
+                  <input type="radio" name="package" value="large-full" style="position:absolute;opacity:0;pointer-events:none;">
+                  <div class="pricing-card__name">Large Hall</div>
+                  <div class="pricing-card__price">&#8358;2,500,000</div>
+                  <div class="pricing-card__desc">Full Day &mdash; up to 12 hours.</div>
+                </label>
+              </div>
+            </div>
+
+            <hr class="divider--accent">
+
+            <!-- Section 4: Add-On Services -->
+            <div class="form-section">
+              <div class="form-section__header">
+                <div class="form-section__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                  </svg>
+                </div>
+                <h3 class="form-section__title">Add-On Services</h3>
+              </div>
+              <p class="text-small" style="color: var(--carbon-500); margin-bottom: var(--space-2);">Optional extras to enhance your event. Pricing is fixed per booking.</p>
+              <ul class="addons-list">
+                <li>
+                  <label class="checkbox-item" style="border:none; padding: 0; margin:0;">
+                    <input type="checkbox" name="addons" value="catering-kitchen">
+                    <span class="addons-list__label">Catering Kitchen Access</span>
+                  </label>
+                  <span class="addons-list__price">&#8358;150,000</span>
+                </li>
+                <li>
+                  <label class="checkbox-item" style="border:none; padding: 0; margin:0;">
+                    <input type="checkbox" name="addons" value="sound-lighting">
+                    <span class="addons-list__label">Sound &amp; Lighting</span>
+                  </label>
+                  <span class="addons-list__price">&#8358;200,000</span>
+                </li>
+                <li>
+                  <label class="checkbox-item" style="border:none; padding: 0; margin:0;">
+                    <input type="checkbox" name="addons" value="photography">
+                    <span class="addons-list__label">Photography Coordination</span>
+                  </label>
+                  <span class="addons-list__price">&#8358;100,000</span>
+                </li>
+              </ul>
+            </div>
+
+            <hr class="divider--accent">
+
+            <!-- Section 5: Special Requests -->
+            <div class="form-section">
+              <div class="form-section__header">
+                <div class="form-section__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                  </svg>
+                </div>
+                <h3 class="form-section__title">Special Requests</h3>
+              </div>
+              <div class="form-group">
+                <label class="form-label form-label--optional" for="notes">Additional Notes</label>
+                <textarea id="notes" name="notes" class="form-textarea" placeholder="Dietary requirements, accessibility needs, theme preferences, or any other details you'd like us to know..."></textarea>
+              </div>
+            </div>
+
+            <!-- Submit Row -->
+            <div class="btn-row">
+              <button type="submit" class="btn btn--primary btn--lg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Submit Booking Request
+              </button>
+              <a href="venue.html" class="btn btn--ghost btn--lg">Back to Venue</a>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Summary Sidebar -->
+        <aside class="sidebar">
+
+          <!-- Venue Preview Card -->
+          <div class="venue-preview">
+            <div class="venue-preview__image">
+              <span>EP</span>
+            </div>
+            <div class="venue-preview__body">
+              <div class="venue-preview__name">The Main Hall</div>
+              <div class="venue-preview__meta">
+                <span class="venue-preview__meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  Up to 800
+                </span>
+                <span class="venue-preview__meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Ijaiye, Lagos
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Booking Summary Card -->
+          <div class="card">
+            <p class="text-label mb-6">Example Booking Summary</p>
+            <ul class="summary-list">
+              <li>
+                <span class="summary-list__label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Date
+                </span>
+                <span class="summary-list__value">April 26, 2026</span>
+              </li>
+              <li>
+                <span class="summary-list__label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  Guests
+                </span>
+                <span class="summary-list__value">250</span>
+              </li>
+              <li>
+                <span class="summary-list__label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  Duration
+                </span>
+                <span class="summary-list__value">Full Day (12 hrs)</span>
+              </li>
+              <li>
+                <span class="summary-list__label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  Type
+                </span>
+                <span class="summary-list__value">Wedding</span>
+              </li>
+            </ul>
+
+            <hr class="divider">
+
+            <p class="text-label mb-4">Estimated Cost</p>
+            <ul class="cost-list">
+              <li>
+                <span>Main Hall hire (Full Day)</span>
+                <span>&#8358;2,500,000</span>
+              </li>
+              <li>
+                <span>Sound &amp; Lighting</span>
+                <span>&#8358;200,000</span>
+              </li>
+              <li class="cost-list__total">
+                <span>Total</span>
+                <span>&#8358;2,700,000</span>
+              </li>
+            </ul>
+
+            <p class="text-caption mt-6" style="line-height: var(--leading-relaxed);">
+              This is an estimate. Final pricing confirmed after consultation. A deposit of
+              <strong style="color: var(--carbon-900);">50%</strong> is required to secure your date.
+            </p>
+          </div>
+
+          <!-- Need Help Card -->
+          <div class="card help-card">
+            <div class="help-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <p class="text-label mb-2">Need Help?</p>
+            <p class="text-small" style="color: var(--carbon-500); margin-bottom: var(--space-2);">Our events team is ready to assist you with your booking.</p>
+            <a href="tel:+2348023456789" class="help-card__phone">+234 802 345 6789</a>
+            <p class="text-caption mt-2">Mon &ndash; Fri, 9:00 AM &ndash; 6:00 PM</p>
+          </div>
+
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="grid grid--3">
+        <div>
+          <h4>Esther's Place</h4>
+          <p style="font-size: var(--text-small); color: var(--carbon-400);">Where moments become memories. Premium event venues for life's most important occasions.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <div class="flex flex-col gap-2">
+            <a href="venue.html">Venue</a>
+            <a href="book.html">Book Now</a>
+            <a href="index.html#contact">Contact</a>
+          </div>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <div class="flex flex-col gap-2">
+            <a href="tel:+2348023456789">+234 802 345 6789</a>
+            <a href="mailto:hello@esthersplace.ng">hello@esthersplace.ng</a>
+            <span style="font-size: var(--text-small); color: var(--carbon-400);">49 Meiran, Ijaiye, Lagos</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        &copy; 2026 Esther's Place &mdash; A Shoyel Nigeria Limited Venture
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================================================
+       Prototypical Interactions
+       ================================================================ -->
+  <script>
+    // Pricing card radio — highlight selected
+    document.querySelectorAll('.pricing-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        document.querySelectorAll('.pricing-card').forEach(function (c) {
+          c.style.borderColor = '';
+          c.style.background = '';
+        });
+        this.style.borderColor = 'var(--carbon-950)';
+        this.style.background = 'var(--carbon-50)';
+        var radio = this.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+      });
+    });
+
+    // API endpoint — update this when backend is deployed to production
+    // TODO: Update API_URL when backend is deployed to production
+    const API_URL = 'http://localhost:3001';
+
+    async function submitBooking(formData) {
+      // Map form field names to API schema
+      const payload = {
+        name: formData.get('name') || formData.get('fullName'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        company: formData.get('company') || undefined,
+        eventType: (formData.get('eventType') || 'OTHER').toUpperCase().replace(/\s+/g, '_').replace('NAMING CEREMONY', 'NAMING_CEREMONY'),
+        eventDate: formData.get('eventDate') || formData.get('date'),
+        duration: formData.get('duration') === 'half-day' || formData.get('duration') === 'HALF_DAY' ? 'HALF_DAY' : 'FULL_DAY',
+        guestCount: parseInt(formData.get('guestCount') || formData.get('guests') || '100'),
+        package: formData.get('package') || 'LARGE_FULL',
+        addOns: Array.from(document.querySelectorAll('input[name="addOns"]:checked, input[name="addons"]:checked')).map(el => el.value),
+        notes: formData.get('notes') || formData.get('specialRequests') || undefined,
+      };
+
+      const response = await fetch(`${API_URL}/api/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Booking failed. Please try again.');
+      }
+
+      return data;
+    }
+
+    // Form submit — real API submission
+    var form = document.querySelector('form');
+    if (form) {
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const submitBtn = form.querySelector('button[type="submit"], .btn--accent');
+        const originalText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Submitting...'; }
+
+        // Mark all steps completed
+        document.querySelectorAll('.step').forEach(function (s) {
+          s.classList.remove('step--active', 'step--upcoming');
+          s.classList.add('step--completed');
+          var num = s.querySelector('.step__number');
+          if (num) {
+            num.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><polyline points="20 6 9 17 4 12"/></svg>';
+          }
+        });
+        document.querySelectorAll('.step__connector').forEach(function (c) {
+          c.style.background = 'var(--success)';
+        });
+
+        try {
+          const formData = new FormData(form);
+          const result = await submitBooking(formData);
+
+          // Show success
+          const successEl = document.querySelector('.booking-success, .success-state, [class*="success"]');
+          const refEl = document.querySelector('[class*="reference"], [class*="ref-number"], [class*="booking-id"]');
+          const depositEl = document.querySelector('[class*="deposit"]');
+
+          if (refEl) refEl.textContent = result.reference;
+          if (depositEl) depositEl.textContent = result.deposit;
+
+          if (successEl) {
+            form.closest('form, .form-wrapper, section')?.classList.add('hidden');
+            successEl.classList.remove('hidden');
+            successEl.style.display = 'block';
+          } else {
+            // Fallback if no success element found
+            form.innerHTML = `
+              <div style="text-align:center;padding:var(--space-12);">
+                <h2 style="color:var(--accent);margin-bottom:var(--space-4);">Booking Request Received</h2>
+                <p style="font-size:var(--text-large);font-weight:var(--weight-semibold);margin-bottom:var(--space-2);">${result.reference}</p>
+                <p style="color:var(--carbon-600);margin-bottom:var(--space-6);">Deposit required: <strong>${result.deposit}</strong> &nbsp;·&nbsp; Total: <strong>${result.total}</strong></p>
+                <p>Our team will contact you within 24 hours. A 50% deposit secures your date.</p>
+                <p style="margin-top:var(--space-4);">Questions? Call or WhatsApp <strong>+234 802 345 6789</strong></p>
+                <a href="index.html" class="btn btn--primary" style="margin-top:var(--space-8);">Back to Home</a>
+              </div>`;
+          }
+        } catch (err) {
+          alert(err.message || 'Something went wrong. Please try again or call us directly.');
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalText; }
+        }
+      });
+    }
+
+    // Save Draft / Back to Venue button — handled via href, no extra JS needed
+  </script>
+
+</body>
+</html>

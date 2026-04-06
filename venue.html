@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Main Hall — Esther's Place</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* ============================================================
+       Detail Page — Layout & Component Styles
+       ============================================================ */
+
+    /* -- Breadcrumb -- */
+    .breadcrumb {
+      padding: var(--space-4) 0;
+      font-size: var(--text-small);
+      color: var(--carbon-400);
+    }
+
+    .breadcrumb a {
+      color: var(--carbon-400);
+      border-bottom: none;
+      transition: color var(--duration-fast) var(--ease-default);
+    }
+
+    .breadcrumb a:hover {
+      color: var(--carbon-900);
+    }
+
+    .breadcrumb__separator {
+      margin: 0 var(--space-2);
+      color: var(--carbon-300);
+    }
+
+    .breadcrumb__current {
+      color: var(--carbon-700);
+      font-weight: var(--weight-medium);
+    }
+
+    /* -- Gallery -- */
+    .gallery {
+      margin-bottom: var(--space-12);
+      animation: fadeInUp var(--duration-moderate) var(--ease-default);
+    }
+
+    .gallery__hero {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1a1a1a;
+      margin-bottom: var(--gutter);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--carbon-500);
+      font-size: var(--text-small);
+      letter-spacing: var(--tracking-wider);
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gallery__hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 60%, rgba(12, 12, 12, 0.3) 100%);
+      pointer-events: none;
+    }
+
+    /* Photo count badge on hero */
+    .gallery__count {
+      position: absolute;
+      bottom: var(--space-4);
+      right: var(--space-4);
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: rgba(0, 0, 0, 0.7);
+      color: var(--white);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-default);
+      font-size: var(--text-label);
+      font-weight: var(--weight-medium);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    .gallery__count svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .gallery__thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gutter);
+    }
+
+    .gallery__thumb {
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, var(--carbon-200) 0%, var(--carbon-100) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--carbon-400);
+      font-size: var(--text-caption);
+      letter-spacing: var(--tracking-wider);
+      text-transform: uppercase;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--duration-fast) var(--ease-default);
+    }
+
+    .gallery__thumb:hover {
+      transform: scale(1.02);
+    }
+
+    /* Zoom overlay on thumbnail hover */
+    .gallery__thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transition: opacity var(--duration-fast) var(--ease-default);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery__thumb:hover::after {
+      opacity: 1;
+    }
+
+    .gallery__thumb-icon {
+      position: absolute;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity var(--duration-fast) var(--ease-default);
+      color: var(--white);
+    }
+
+    .gallery__thumb:hover .gallery__thumb-icon {
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      .gallery__thumbs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* -- Content + Sidebar Layout -- */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: var(--gutter);
+    }
+
+    .detail-main {
+      grid-column: span 8;
+      animation: fadeInUp var(--duration-moderate) var(--ease-default) 100ms both;
+    }
+
+    .detail-sidebar {
+      grid-column: span 4;
+      animation: fadeInUp var(--duration-moderate) var(--ease-default) 200ms both;
+    }
+
+    @media (max-width: 1024px) {
+      .detail-main { grid-column: span 12; }
+      .detail-sidebar { grid-column: span 12; }
+    }
+
+    /* -- Venue Title Area -- */
+    .venue-title {
+      font-size: var(--text-h1);
+      margin-bottom: var(--space-2);
+    }
+
+    /* -- Social Proof Strip -- */
+    .social-proof {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .social-proof__rating {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--text-small);
+      color: var(--carbon-700);
+      font-weight: var(--weight-semibold);
+    }
+
+    .social-proof__rating svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--accent);
+      stroke: var(--accent);
+    }
+
+    .social-proof__reviews {
+      font-size: var(--text-small);
+      color: var(--carbon-400);
+    }
+
+    .social-proof__location {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-small);
+      color: var(--carbon-400);
+    }
+
+    .social-proof__location svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--carbon-400);
+    }
+
+    .venue-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+    }
+
+    /* -- Amenities List with SVG icons -- */
+    .amenities-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-3) var(--space-8);
+      list-style: none;
+      margin-bottom: var(--space-8);
+    }
+
+    .amenities-list li {
+      font-size: var(--text-small);
+      color: var(--carbon-600);
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--carbon-100);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .amenity-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: var(--carbon-50);
+      border-radius: var(--radius-default);
+      flex-shrink: 0;
+    }
+
+    .amenity-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--accent);
+      fill: none;
+    }
+
+    @media (max-width: 768px) {
+      .amenities-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* -- Specifications Table -- */
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .specs-table th {
+      text-align: left;
+      font-size: var(--text-label);
+      font-weight: var(--weight-medium);
+      letter-spacing: var(--tracking-widest);
+      text-transform: uppercase;
+      color: var(--carbon-400);
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--carbon-200);
+      width: 40%;
+    }
+
+    .specs-table td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--carbon-100);
+      font-size: var(--text-small);
+      color: var(--carbon-700);
+    }
+
+    .specs-table tr:hover td,
+    .specs-table tr:hover th {
+      background-color: var(--carbon-50);
+    }
+
+    /* -- Sidebar Cards -- */
+    .pricing-card {
+      background: var(--white);
+      border: var(--border-thin);
+      padding: var(--space-8);
+      margin-bottom: var(--gutter);
+    }
+
+    .pricing-card__price {
+      font-family: var(--font-display);
+      font-size: var(--text-h2);
+      font-weight: var(--weight-medium);
+      color: var(--carbon-950);
+      line-height: var(--leading-tight);
+    }
+
+    .pricing-card__note {
+      font-size: var(--text-small);
+      color: var(--carbon-400);
+      margin-bottom: var(--space-3);
+    }
+
+    .pricing-card__tiers {
+      font-size: var(--text-caption);
+      color: var(--carbon-500);
+      background: var(--carbon-50);
+      border-left: 2px solid var(--accent);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-6);
+      line-height: var(--leading-relaxed);
+    }
+
+    .pricing-card__includes {
+      list-style: none;
+      margin-bottom: var(--space-6);
+    }
+
+    .pricing-card__includes li {
+      font-size: var(--text-small);
+      color: var(--carbon-600);
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--carbon-100);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .pricing-card__includes li svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--success);
+      flex-shrink: 0;
+    }
+
+    .pricing-card .btn {
+      width: 100%;
+    }
+
+    /* -- Availability Calendar -- */
+    .calendar-card {
+      background: var(--white);
+      border: var(--border-thin);
+      padding: var(--space-6);
+      margin-bottom: var(--gutter);
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+
+    .calendar-header h4 {
+      font-size: var(--text-body);
+      margin: 0;
+    }
+
+    .calendar-nav {
+      display: flex;
+      gap: var(--space-1);
+    }
+
+    .calendar-nav button {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--carbon-200);
+      border-radius: var(--radius-default);
+      cursor: pointer;
+      color: var(--carbon-600);
+      transition: all var(--duration-fast) var(--ease-default);
+    }
+
+    .calendar-nav button:hover {
+      background: var(--carbon-100);
+    }
+
+    .calendar-nav svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .calendar-grid__day-name {
+      font-weight: var(--weight-semibold);
+      color: var(--carbon-400);
+      padding: var(--space-1) 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .calendar-grid__day {
+      padding: 6px 2px;
+      border-radius: var(--radius-default);
+      color: var(--carbon-600);
+      cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-default);
+    }
+
+    .calendar-grid__day:hover {
+      background: var(--carbon-100);
+    }
+
+    .calendar-grid__day--empty {
+      cursor: default;
+    }
+
+    .calendar-grid__day--available {
+      background: rgba(36, 161, 72, 0.08);
+      color: var(--success);
+      font-weight: var(--weight-medium);
+    }
+
+    .calendar-grid__day--booked {
+      background: rgba(218, 30, 40, 0.06);
+      color: var(--error);
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .calendar-grid__day--today {
+      border: 1.5px solid var(--accent);
+      font-weight: var(--weight-semibold);
+    }
+
+    .calendar-legend {
+      display: flex;
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+      padding-top: var(--space-3);
+      border-top: var(--border-thin);
+      font-size: 11px;
+      color: var(--carbon-400);
+    }
+
+    .calendar-legend__item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .calendar-legend__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .calendar-legend__dot--available {
+      background: var(--success);
+    }
+
+    .calendar-legend__dot--booked {
+      background: var(--error);
+    }
+
+    .calendar-legend__dot--today {
+      border: 1.5px solid var(--accent);
+    }
+
+    /* -- Contact Card -- */
+    .contact-card {
+      background: var(--carbon-50);
+      border: var(--border-thin);
+      padding: var(--space-6);
+      margin-bottom: var(--gutter);
+    }
+
+    .contact-card h4 {
+      margin-bottom: var(--space-4);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+      font-size: var(--text-small);
+      color: var(--carbon-600);
+    }
+
+    .contact-item__icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--white);
+      border-radius: var(--radius-default);
+      flex-shrink: 0;
+    }
+
+    .contact-item__icon svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--carbon-500);
+    }
+
+    .contact-item__content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .contact-item__label {
+      font-size: var(--text-label);
+      font-weight: var(--weight-medium);
+      letter-spacing: var(--tracking-widest);
+      text-transform: uppercase;
+      color: var(--carbon-400);
+    }
+
+    .contact-item a {
+      color: var(--carbon-600);
+      border-bottom: 1px solid var(--carbon-200);
+    }
+
+    .contact-item a:hover {
+      color: var(--carbon-900);
+      border-color: var(--carbon-900);
+    }
+
+    /* -- Location Card -- */
+    .location-card {
+      background: var(--white);
+      border: var(--border-thin);
+      padding: var(--space-6);
+      margin-bottom: var(--gutter);
+    }
+
+    .location-card__map {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--carbon-100);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+      border-radius: var(--radius-default);
+      color: var(--carbon-400);
+      font-size: var(--text-small);
+      border: 1px dashed var(--carbon-200);
+    }
+
+    .location-card__map svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--accent);
+    }
+
+    .location-card__address {
+      font-size: var(--text-small);
+      color: var(--carbon-600);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-3);
+    }
+
+    .location-card__directions {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--text-small);
+      color: var(--accent);
+      font-weight: var(--weight-medium);
+    }
+
+    .location-card__directions svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .availability-note {
+      font-size: var(--text-caption);
+      color: var(--carbon-400);
+      line-height: var(--leading-normal);
+      padding: var(--space-4);
+      border-left: 2px solid var(--accent);
+      background: var(--carbon-50);
+    }
+
+    /* -- Related Venues -- */
+    .related-card__image {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--carbon-400);
+      font-size: var(--text-caption);
+      letter-spacing: var(--tracking-wider);
+      text-transform: uppercase;
+      margin-bottom: var(--space-4);
+    }
+
+    .related-card__image--1 {
+      background: linear-gradient(145deg, var(--carbon-700) 0%, var(--accent-hover) 60%, var(--carbon-950) 100%);
+      color: var(--carbon-300);
+    }
+
+    .related-card__image--2 {
+      background: linear-gradient(120deg, var(--carbon-300) 0%, var(--carbon-600) 50%, var(--carbon-900) 100%);
+      color: var(--carbon-200);
+    }
+
+    .related-card__image--3 {
+      background: linear-gradient(160deg, var(--carbon-950) 0%, var(--carbon-700) 40%, var(--accent) 100%);
+      color: var(--carbon-300);
+    }
+
+    .related-card__price {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+    }
+
+    .related-card__price .text-label {
+      color: var(--carbon-400);
+    }
+
+    .related-card__price strong {
+      color: var(--carbon-950);
+    }
+
+    .related-card__rating {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      margin-top: var(--space-2);
+      font-size: var(--text-label);
+      color: var(--carbon-500);
+    }
+
+    .related-card__rating svg {
+      width: 12px;
+      height: 12px;
+      fill: var(--accent);
+      stroke: var(--accent);
+    }
+
+    /* -- Footer -- */
+    .footer-list {
+      list-style: none;
+    }
+
+    .footer-list li {
+      margin-bottom: var(--space-2);
+    }
+
+    /* Footer grid consistent alignment */
+    .footer .grid--4 {
+      align-items: start;
+    }
+
+    /* Vertically centre nav links */
+    .nav__links {
+      align-items: center;
+    }
+    .nav__links li {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Equal-height grid cards */
+    .grid--2 .card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* -- Responsive -- */
+    @media (max-width: 768px) {
+      .nav__links { display: none; }
+      .venue-title { font-size: var(--text-h2); }
+      .pricing-card__price { font-size: var(--text-h3); }
+      .social-proof { gap: var(--space-2); }
+    }
+
+    /* -- Reduced motion -- */
+    @media (prefers-reduced-motion: reduce) {
+      .gallery,
+      .detail-main,
+      .detail-sidebar {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       Navigation
+       ============================================================ -->
+  <header>
+    <div class="container">
+      <nav class="nav">
+        <a href="index.html" class="nav__brand">
+          <img src="images/ep-logo.jpg" alt="Esther's Place" class="nav__logo">
+        </a>
+        <ul class="nav__links">
+          <li><a href="#" class="nav__link">Venues</a></li>
+          <li><a href="#" class="nav__link">Events</a></li>
+          <li><a href="#" class="nav__link">Gallery</a></li>
+          <li><a href="index.html#about" class="nav__link">About</a></li>
+          <li><a href="index.html#contact" class="nav__link">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       Breadcrumb
+       ============================================================ -->
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span class="breadcrumb__separator">/</span>
+      <a href="#">Venues</a>
+      <span class="breadcrumb__separator">/</span>
+      <span class="breadcrumb__current">The Main Hall</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Gallery Section
+       ============================================================ -->
+  <div class="container">
+    <div class="gallery">
+      <div class="gallery__hero">
+        <img src="images/venue-main.jpg" alt="The Main Hall at Esther's Place" style="width:100%;height:100%;object-fit:cover;">
+        <span class="gallery__count">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          12 Photos
+        </span>
+      </div>
+      <div class="gallery__thumbs">
+        <div class="gallery__thumb" style="background:url('images/gallery-1.jpg') center/cover no-repeat;" data-img="images/gallery-1.jpg">
+          The Hall
+        </div>
+        <div class="gallery__thumb" style="background:url('images/gallery-2.jpg') center/cover no-repeat;" data-img="images/gallery-2.jpg">
+          The Space
+        </div>
+        <div class="gallery__thumb" style="background:url('images/gallery-3.jpg') center/cover no-repeat;" data-img="images/gallery-3.jpg">
+          The Venue
+        </div>
+        <div class="gallery__thumb" style="background:url('images/gallery-4.jpg') center/cover no-repeat;" data-img="images/gallery-4.jpg">
+          Details
+        </div>
+        <div class="gallery__thumb" style="background:url('images/gallery-7.jpg') center/cover no-repeat;" data-img="images/gallery-7.jpg">
+          Outside
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Content + Sidebar Layout
+       ============================================================ -->
+  <div class="container">
+    <div class="detail-layout">
+
+      <!-- ---- Main Content (8 columns) ---- -->
+      <div class="detail-main">
+
+        <!-- Title & Social Proof -->
+        <h1 class="venue-title">The Main Hall</h1>
+
+        <div class="social-proof">
+          <span class="social-proof__rating">
+            <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            4.9
+          </span>
+          <span class="social-proof__reviews">(24 reviews)</span>
+          <span class="social-proof__location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ijaiye, Lagos
+          </span>
+        </div>
+
+        <div class="venue-badges">
+          <span class="badge badge--accent">Up to 500 Guests</span>
+          <span class="badge badge--dark">Wedding</span>
+          <span class="badge badge--dark">Corporate</span>
+          <span class="badge badge--default">Gala</span>
+          <span class="badge badge--default">Conference</span>
+        </div>
+
+        <hr class="divider--accent">
+
+        <!-- Description -->
+        <p>
+          The Large Hall is on the ground floor at 49 Meiran, Ijaiye, Lagos.
+          It holds up to 500 guests standing or 400 seated — suitable for
+          weddings, receptions, and large parties.
+        </p>
+        <p>
+          Upstairs is the Small Hall, which works well for corporate events,
+          smaller parties, and private gatherings. Both halls share the same
+          building and can be booked independently.
+        </p>
+        <p>
+          Our team will be on hand on the day to help things run smoothly.
+        </p>
+
+        <!-- Video tour -->
+        <div class="mt-10 mb-4">
+          <video controls style="width:100%;border-radius:var(--radius-lg);background:#000;" preload="metadata">
+            <source src="images/venue-tour.mp4" type="video/mp4">
+          </video>
+        </div>
+
+        <!-- Amenities with SVG icons -->
+        <h3 class="mt-12 mb-6">Amenities</h3>
+        <ul class="amenities-list">
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8m-4-4h8m-8 8a4 4 0 0 0 4 4m0 0a4 4 0 0 0 4-4m-4 4v4"/></svg>
+            </span>
+            Central air conditioning
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </span>
+            Crystal chandeliers
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </span>
+            Professional sound system
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            </span>
+            Stage and dance floor
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            Bridal suite
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="22" height="18" rx="2" ry="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+            </span>
+            Parking (80+ vehicles)
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            </span>
+            Commercial kitchen
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            Backup power generator
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </span>
+            Private terrace
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            On-site security
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </span>
+            Accessible facilities
+          </li>
+          <li>
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            </span>
+            High-speed Wi-Fi
+          </li>
+        </ul>
+
+        <!-- Specifications -->
+        <h3 class="mt-8 mb-6">Specifications</h3>
+        <table class="specs-table mb-12">
+          <tbody>
+            <tr>
+              <th>Total Area</th>
+              <td>~500 m&sup2; (approx. 5,000 sq ft)</td>
+            </tr>
+            <tr>
+              <th>Seated Capacity</th>
+              <td>400 guests (banquet)</td>
+            </tr>
+            <tr>
+              <th>Standing Capacity</th>
+              <td>500 guests</td>
+            </tr>
+            <tr>
+              <th>Ceiling Height</th>
+              <td>8.5 metres (double height)</td>
+            </tr>
+            <tr>
+              <th>Stage</th>
+              <td>12 m &times; 6 m, adjustable height</td>
+            </tr>
+            <tr>
+              <th>Parking</th>
+              <td>80+ vehicles on-site</td>
+            </tr>
+            <tr>
+              <th>Location</th>
+              <td>49 Meiran, Ijaiye, Lagos</td>
+            </tr>
+            <tr>
+              <th>Established</th>
+              <td>2016</td>
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+
+      <!-- ---- Sidebar (4 columns) ---- -->
+      <div class="detail-sidebar">
+
+        <!-- Pricing Card -->
+        <div class="pricing-card">
+          <p class="text-label mb-2">Pricing</p>
+          <div class="pricing-card__price">from &#8358;500,000</div>
+          <p class="pricing-card__note">Starting price &middot; per event</p>
+
+          <div class="pricing-card__tiers">
+            <strong>Small Hall</strong> &mdash; Half Day &#8358;500K &nbsp;&middot;&nbsp; Full Day &#8358;700K<br>
+            <strong>Large Hall</strong> &mdash; Half Day &#8358;1.5M &nbsp;&middot;&nbsp; Full Day &#8358;2.5M
+          </div>
+
+          <hr class="divider">
+
+          <p class="text-label mb-4">What's included</p>
+          <ul class="pricing-card__includes">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Venue hire for 12 hours
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Basic decor setup
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              200 banquet chairs &amp; 20 round tables
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Sound system &amp; 2 wireless microphones
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Dedicated event coordinator
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Security &amp; cleaning crew
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Backup power supply
+            </li>
+          </ul>
+
+          <a href="book.html" class="btn btn--accent btn--lg">Book This Venue</a>
+        </div>
+
+        <!-- Availability Calendar -->
+        <div class="calendar-card">
+          <div class="calendar-header">
+            <h4>April 2026</h4>
+            <div class="calendar-nav">
+              <button type="button" aria-label="Previous month">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button type="button" aria-label="Next month">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="calendar-grid">
+            <!-- Day names -->
+            <span class="calendar-grid__day-name">Mo</span>
+            <span class="calendar-grid__day-name">Tu</span>
+            <span class="calendar-grid__day-name">We</span>
+            <span class="calendar-grid__day-name">Th</span>
+            <span class="calendar-grid__day-name">Fr</span>
+            <span class="calendar-grid__day-name">Sa</span>
+            <span class="calendar-grid__day-name">Su</span>
+            <!-- Week 1 (April 2026 starts on Wednesday) -->
+            <span class="calendar-grid__day calendar-grid__day--empty"></span>
+            <span class="calendar-grid__day calendar-grid__day--empty"></span>
+            <span class="calendar-grid__day calendar-grid__day--available">1</span>
+            <span class="calendar-grid__day calendar-grid__day--available">2</span>
+            <span class="calendar-grid__day calendar-grid__day--available">3</span>
+            <span class="calendar-grid__day calendar-grid__day--booked">4</span>
+            <span class="calendar-grid__day calendar-grid__day--booked">5</span>
+            <!-- Week 2 -->
+            <span class="calendar-grid__day calendar-grid__day--available">6</span>
+            <span class="calendar-grid__day calendar-grid__day--available">7</span>
+            <span class="calendar-grid__day calendar-grid__day--available">8</span>
+            <span class="calendar-grid__day calendar-grid__day--available">9</span>
+            <span class="calendar-grid__day calendar-grid__day--available">10</span>
+            <span class="calendar-grid__day calendar-grid__day--booked">11</span>
+            <span class="calendar-grid__day calendar-grid__day--booked">12</span>
+            <!-- Week 3 -->
+            <span class="calendar-grid__day calendar-grid__day--available">13</span>
+            <span class="calendar-grid__day calendar-grid__day--available">14</span>
+            <span class="calendar-grid__day calendar-grid__day--available">15</span>
+            <span class="calendar-grid__day calendar-grid__day--available">16</span>
+            <span class="calendar-grid__day calendar-grid__day--available">17</span>
+            <span class="calendar-grid__day calendar-grid__day--available">18</span>
+            <span class="calendar-grid__day calendar-grid__day--booked">19</span>
+            <!-- Week 4 -->
+            <span class="calendar-grid__day calendar-grid__day--available">20</span>
+            <span class="calendar-grid__day calendar-grid__day--available">21</span>
+            <span class="calendar-grid__day calendar-grid__day--available">22</span>
+            <span class="calendar-grid__day calendar-grid__day--available">23</span>
+            <span class="calendar-grid__day calendar-grid__day--available">24</span>
+            <span class="calendar-grid__day calendar-grid__day--booked">25</span>
+            <span class="calendar-grid__day calendar-grid__day--booked">26</span>
+            <!-- Week 5 -->
+            <span class="calendar-grid__day calendar-grid__day--available">27</span>
+            <span class="calendar-grid__day calendar-grid__day--available">28</span>
+            <span class="calendar-grid__day calendar-grid__day--available">29</span>
+            <span class="calendar-grid__day calendar-grid__day--today">30</span>
+          </div>
+          <div class="calendar-legend">
+            <span class="calendar-legend__item">
+              <span class="calendar-legend__dot calendar-legend__dot--available"></span>
+              Available
+            </span>
+            <span class="calendar-legend__item">
+              <span class="calendar-legend__dot calendar-legend__dot--booked"></span>
+              Booked
+            </span>
+            <span class="calendar-legend__item">
+              <span class="calendar-legend__dot calendar-legend__dot--today"></span>
+              Today
+            </span>
+          </div>
+        </div>
+
+        <!-- Location Card -->
+        <div class="location-card">
+          <h4 style="margin-bottom: var(--space-4)">Location</h4>
+          <div class="location-card__map">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Map placeholder
+          </div>
+          <p class="location-card__address">
+            49 Meiran Road,<br>
+            Ijaiye, Lagos
+          </p>
+          <a href="#" class="location-card__directions">
+            Get Directions
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+        </div>
+
+        <!-- Contact Card -->
+        <div class="contact-card">
+          <h4>Get in Touch</h4>
+          <div class="contact-item">
+            <span class="contact-item__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <div class="contact-item__content">
+              <span class="contact-item__label">Phone</span>
+              <a href="tel:+2348023456789">+234 802 345 6789</a>
+            </div>
+          </div>
+          <div class="contact-item">
+            <span class="contact-item__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </span>
+            <div class="contact-item__content">
+              <span class="contact-item__label">Email</span>
+              <a href="mailto:hello@esthersplace.ng">hello@esthersplace.ng</a>
+            </div>
+          </div>
+          <div class="contact-item">
+            <span class="contact-item__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </span>
+            <div class="contact-item__content">
+              <span class="contact-item__label">WhatsApp</span>
+              <a href="https://wa.me/2348023456789" target="_blank" rel="noopener">+234 802 345 6789</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Availability Note -->
+        <div class="availability-note">
+          Peak season (November &ndash; January) books out 6&ndash;8 months in
+          advance. We recommend making enquiries early. Weekend slots require a
+          &#8358;200,000 non-refundable deposit to secure your date.
+        </div>
+
+        <!-- Reserve CTA -->
+        <div style="margin-top: var(--gutter);">
+          <a href="book.html" class="btn btn--accent btn--lg" style="width:100%;display:block;text-align:center;">Reserve a Date</a>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Related Venues
+       ============================================================ -->
+  <section class="section section--muted mt-16">
+    <div class="container">
+      <p class="text-label mb-2">Also at Esther's Place</p>
+      <h2 class="mb-8">Our Other Space</h2>
+
+      <div class="grid grid--2">
+
+        <!-- The Upper Hall -->
+        <div class="card">
+          <div class="related-card__image related-card__image--1">Venue Photo</div>
+          <p class="card__label">Corporate &middot; Private &middot; Upper Floor</p>
+          <h3 class="card__title">The Upper Hall</h3>
+          <p class="card__text">
+            Upstairs hall. Good for corporate events, smaller parties, and private gatherings. Holds up to 300 guests.
+          </p>
+          <div class="related-card__rating">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            49 Meiran, Ijaiye, Lagos
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Footer
+       ============================================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="grid grid--4">
+
+        <div>
+          <h4>Esther's Place</h4>
+          <p class="text-small" style="color: var(--carbon-400);">
+            Lagos' premier event venue. Crafting
+            unforgettable experiences since 2016.
+          </p>
+        </div>
+
+        <div>
+          <h4>Venues</h4>
+          <ul class="footer-list">
+            <li><a href="venue.html">The Main Hall (500 guests)</a></li>
+            <li><a href="#">The Upper Hall (300 guests)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Company</h4>
+          <ul class="footer-list">
+            <li><a href="index.html#about">About Us</a></li>
+            <li><a href="index.html">Careers</a></li>
+            <li><a href="index.html">Press</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Legal</h4>
+          <ul class="footer-list">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Cancellation Policy</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer__bottom flex justify-between">
+        <span>&copy; 2026 Esther's Place. All rights reserved.</span>
+        <span>Lagos, Nigeria</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       Prototypical Interactions
+       ============================================================ -->
+  <script>
+    // Gallery thumbnail click — swap hero image
+    document.querySelectorAll('.gallery__thumb').forEach(function (thumb) {
+      thumb.addEventListener('click', function () {
+        var img = thumb.getAttribute('data-img');
+        if (!img) return;
+        var heroImg = document.querySelector('.gallery__hero img');
+        var hero = document.querySelector('.gallery__hero');
+        hero.style.opacity = '0.6';
+        setTimeout(function () {
+          if (heroImg) heroImg.src = img;
+          hero.style.opacity = '';
+        }, 150);
+      });
+    });
+
+    // Calendar day selection
+    document.querySelectorAll('.calendar-grid__day:not(.calendar-grid__day--empty):not(.calendar-grid__day--booked)').forEach(function (day) {
+      day.addEventListener('click', function () {
+        // Remove previous selection
+        document.querySelectorAll('.calendar-grid__day--selected').forEach(function (d) {
+          d.classList.remove('calendar-grid__day--selected');
+          d.style.background = '';
+          d.style.color = '';
+          d.style.fontWeight = '';
+        });
+        // Select this day
+        day.classList.add('calendar-grid__day--selected');
+        day.style.background = 'var(--accent)';
+        day.style.color = 'var(--white)';
+        day.style.fontWeight = 'var(--weight-semibold)';
+      });
+    });
+
+    // Calendar month navigation
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var currentMonth = 3; // April (0-indexed)
+    var currentYear = 2026;
+    var calendarTitle = document.querySelector('.calendar-header h4');
+
+    document.querySelectorAll('.calendar-nav button').forEach(function (btn, i) {
+      btn.addEventListener('click', function () {
+        if (i === 0) { currentMonth--; } else { currentMonth++; }
+        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        calendarTitle.textContent = months[currentMonth] + ' ' + currentYear;
+      });
+    });
+
+    // Get Directions — open Google Maps
+    var dirLink = document.querySelector('.location-card__directions');
+    if (dirLink) {
+      dirLink.href = 'https://www.google.com/maps/search/49+Meiran+Ijaiye+Lagos';
+      dirLink.target = '_blank';
+      dirLink.rel = 'noopener';
+    }
+  </script>
+
+</body>
+</html>
